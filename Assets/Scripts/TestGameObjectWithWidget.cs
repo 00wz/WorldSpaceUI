@@ -11,6 +11,8 @@ public class TestGameObjectWithWidget : MonoBehaviour
         _worldSpaceUIUpdater = FindAnyObjectByType<WorldSpaceUIUpdater>();
         _uiDocument = FindAnyObjectByType<UIDocument>();
         var root = _uiDocument.rootVisualElement;
-        root.Add(new TestWorldSpaceElement(this.transform, _worldSpaceUIUpdater));
+        var widget = new TestWorldSpaceElement(this.transform, _worldSpaceUIUpdater);
+        root.Add(widget);
+        widget.SetLabel(name);
     }
 }

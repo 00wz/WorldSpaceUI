@@ -4,6 +4,6 @@
         <ui:VisualElement style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 68px; height: 1px; top: 14px; left: 14px;" />
         <ui:Label text="dsgssdds" name="label" style="color: rgb(255, 255, 255); position: absolute; top: -10px;" />
         <ui:VisualElement style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 48px; height: 1px; top: 14px; transform-origin: right; rotate: -75deg; translate: -57px 0;" />
-        <ui:Label text="ds g  qer fd ere ssdds sdfsdf sdf  sdc fw eef f wf we we fwf  fww" name="label" style="color: rgb(255, 255, 255); position: absolute; top: 5px; height: 72px; font-size: 8px; width: 74px; left: 13px; white-space: normal; text-overflow: clip; -unity-text-align: upper-left;" />
+        <ui:Label text="ds g  qer fd ere ssdds sdfsdf sdf  sdc fw eef f wf we we fwf  fww" name="content" style="color: rgb(255, 255, 255); position: absolute; top: 5px; height: 72px; font-size: 8px; width: 74px; left: 13px; white-space: normal; text-overflow: clip; -unity-text-align: upper-left;" />
     </ui:VisualElement>
 </ui:UXML>
