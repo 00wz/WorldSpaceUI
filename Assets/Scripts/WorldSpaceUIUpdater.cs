@@ -1,21 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using System.Linq;
 
 /// <summary>
 /// Manages and updates world space UI elements in the scene.
 /// </summary>
 public class WorldSpaceUIUpdater : MonoBehaviour
 {
+    private float _cameraFovCtg;
     private List<WorldSpaceVisualElement> _worldSpaceVisualElements = new List<WorldSpaceVisualElement>();
-    public Camera TargetCamera;
-
-    // Параметры масштабирования
-    public float MinScale = 0.5f;
-    public float MaxScale = 1.5f;
-    public float MinDistance = 1f;
-    public float MaxDistance = 50f;
+    private Camera TargetCamera;
 
     public void Register(WorldSpaceVisualElement element)
     {
@@ -29,10 +23,8 @@ public class WorldSpaceUIUpdater : MonoBehaviour
 
     void Awake()
     {
-        if (TargetCamera == null)
-        {
-            TargetCamera = Camera.main;
-        }
+        TargetCamera = Camera.main;
+        _cameraFovCtg = 1f/Mathf.Tan(TargetCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
     }
 
     void Update()
@@ -67,25 +59,40 @@ public class WorldSpaceUIUpdater : MonoBehaviour
                 el.style.display = DisplayStyle.Flex;
             }
 
+            float scale = (Screen.height * el.WorldHeight * _cameraFovCtg / screenPos.z) / el.layout.height;
+
             el.style.position = Position.Absolute;
+            /*
+                        float width = ResolveDimension(el, true);
+                        float height = ResolveDimension(el, false);
 
-            float width = ResolveDimension(el, true);
-            float height = ResolveDimension(el, false);
+                        if (width <= 0f || height <= 0f)
+                        {
+                            Rect bounds = el.worldBound;
+                            if (width <= 0f)
+                            {
+                                width = bounds.width;
+                            }
 
-            float halfWidth = width * 0.5f;
-            float halfHeight = height * 0.5f;
+                            if (height <= 0f)
+                            {
+                                height = bounds.height;
+                            }
+                        }*/
+            float width = el.layout.width;
+            float height = el.layout.height;
+            var pivotX = 0.5f;
+            var pivotY = 0.5f;
+            float halfWidth = width * pivotX - width * (scale - 1f) * (0.5f - pivotX);
+            float halfHeight = height * pivotY - height * (scale - 1f) * (0.5f - pivotY);
 
             // Позиционируем элемент относительно центра
             el.style.left = screenPos.x - halfWidth;
             el.style.top = Screen.height - screenPos.y - halfHeight; // UI Toolkit: (0,0) — верхний левый угол
 
-            // Масштаб по глубине
-            float t = Mathf.InverseLerp(MinDistance, MaxDistance, screenPos.z);
-            float scale = Mathf.Lerp(MaxScale, MinScale, t);
-
             el.style.transformOrigin = new StyleTransformOrigin(new TransformOrigin(
-                Length.Percent(50f),
-                Length.Percent(50f),
+                new Length(50f, LengthUnit.Percent),
+                new Length(50f, LengthUnit.Percent),
                 0f));
             el.style.scale = new Scale(new Vector3(scale, scale, 1f));
 
@@ -105,22 +112,41 @@ public class WorldSpaceUIUpdater : MonoBehaviour
 
     private static float ResolveDimension(VisualElement element, bool horizontal)
     {
-        float value = horizontal ? element.resolvedStyle.width : element.resolvedStyle.height;
-        if (float.IsNaN(value) || Mathf.Approximately(value, 0f))
+        if (element == null)
         {
-            Rect layout = element.layout;
-            value = horizontal ? layout.width : layout.height;
+            return 0f;
         }
 
-        if ((float.IsNaN(value) || Mathf.Approximately(value, 0f)) && element.hierarchy.childCount > 0)
+        float value = horizontal ? element.resolvedStyle.width : element.resolvedStyle.height;
+        if (!float.IsNaN(value) && value > 0f)
         {
-            var child = element.hierarchy[0];
-            if (child != null && !ReferenceEquals(child, element))
+            return value;
+        }
+
+        Rect layout = element.layout;
+        value = horizontal ? layout.width : layout.height;
+        if (value > 0f)
+        {
+            return value;
+        }
+
+        Rect bounds = element.worldBound;
+        value = horizontal ? bounds.width : bounds.height;
+        if (value > 0f)
+        {
+            return value;
+        }
+
+        for (int i = 0; i < element.hierarchy.childCount; i++)
+        {
+            VisualElement child = element.hierarchy[i];
+            float childValue = ResolveDimension(child, horizontal);
+            if (childValue > 0f)
             {
-                value = ResolveDimension(child, horizontal);
+                return childValue;
             }
         }
 
-        return float.IsNaN(value) ? 0f : value;
+        return 0f;
     }
 }
