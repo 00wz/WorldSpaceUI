@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="root" style="position: relative; width: 100px; height: 100px; align-items: center; justify-content: center; background-color: rgb(68, 170, 255); border-radius: 10px; border-width: 2px; border-color: rgb(34, 34, 34);">
+        <ui:Label text="Label" />
+    </ui:VisualElement>
+</ui:UXML>
