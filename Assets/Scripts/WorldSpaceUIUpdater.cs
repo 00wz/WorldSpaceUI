@@ -65,8 +65,8 @@ public class WorldSpaceUIUpdater : MonoBehaviour
 
             el.style.position = Position.Absolute;
 
-            var pivotX = el.style.transformOrigin.value.x.unit == LengthUnit.Percent ? el.style.transformOrigin.value.x.value / 100f : el.style.transformOrigin.value.x.value; 
-            var pivotY = el.style.transformOrigin.value.y.unit == LengthUnit.Percent ? el.style.transformOrigin.value.y.value / 100f : el.style.transformOrigin.value.y.value;
+            var pivotX = el.Pivot.x;
+            var pivotY = el.Pivot.y;
             float halfWidth = width * pivotX - width * (scale - 1f) * (0.5f - pivotX);
             float halfHeight = height * pivotY - height * (scale - 1f) * (0.5f - pivotY);
 
