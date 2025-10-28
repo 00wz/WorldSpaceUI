@@ -11,6 +11,8 @@ public class WorldSpaceUIUpdater : MonoBehaviour
     private List<WorldSpaceVisualElement> _worldSpaceVisualElements = new List<WorldSpaceVisualElement>();
     private Camera TargetCamera;
 
+    private List<(WorldSpaceVisualElement element, float depth, Vector3 screenPos)> _depthList = new();
+
     public void Register(WorldSpaceVisualElement element)
     {
         _worldSpaceVisualElements.Add(element);
@@ -32,12 +34,10 @@ public class WorldSpaceUIUpdater : MonoBehaviour
         if (TargetCamera == null || _worldSpaceVisualElements.Count == 0)
             return;
 
-        // Кэшируем массив для производительности
         var elements = _worldSpaceVisualElements;
         int count = elements.Count;
 
-        // Для сортировки по глубине
-        var depthList = new List<(WorldSpaceVisualElement element, float depth, Vector3 screenPos)>(count);
+        _depthList.Clear();
 
         for (int i = 0; i < count; i++)
         {
@@ -76,16 +76,16 @@ public class WorldSpaceUIUpdater : MonoBehaviour
 
             el.style.scale = new Scale(new Vector3(scale, scale, 1f));
 
-            depthList.Add((el, screenPos.z, screenPos));
+            _depthList.Add((el, screenPos.z, screenPos));
         }
 
         // Сортировка по глубине (ближе — выше)
-        depthList.Sort((a, b) => a.depth.CompareTo(b.depth));
+        _depthList.Sort((a, b) => a.depth.CompareTo(b.depth));
 
         // Устанавливаем порядок отрисовки (чем ближе, тем выше в иерархии)
-        for (int i = 0; i < depthList.Count; i++)
+        for (int i = 0; i < _depthList.Count; i++)
         {
-            var el = depthList[i].element;
+            var el = _depthList[i].element;
             el.BringToFront();
         }
     }
