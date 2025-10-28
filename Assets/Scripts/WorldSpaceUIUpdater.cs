@@ -59,30 +59,14 @@ public class WorldSpaceUIUpdater : MonoBehaviour
                 el.style.display = DisplayStyle.Flex;
             }
 
-            float scale = (Screen.height * el.WorldHeight * _cameraFovCtg / screenPos.z) / el.layout.height;
-
-            el.style.position = Position.Absolute;
-            /*
-                        float width = ResolveDimension(el, true);
-                        float height = ResolveDimension(el, false);
-
-                        if (width <= 0f || height <= 0f)
-                        {
-                            Rect bounds = el.worldBound;
-                            if (width <= 0f)
-                            {
-                                width = bounds.width;
-                            }
-
-                            if (height <= 0f)
-                            {
-                                height = bounds.height;
-                            }
-                        }*/
             float width = el.layout.width;
             float height = el.layout.height;
-            var pivotX = 0.5f;
-            var pivotY = 0.5f;
+            float scale = (Screen.height * el.WorldHeight * _cameraFovCtg / screenPos.z) / height;
+
+            el.style.position = Position.Absolute;
+
+            var pivotX = el.style.transformOrigin.value.x.unit == LengthUnit.Percent ? el.style.transformOrigin.value.x.value / 100f : el.style.transformOrigin.value.x.value; 
+            var pivotY = el.style.transformOrigin.value.y.unit == LengthUnit.Percent ? el.style.transformOrigin.value.y.value / 100f : el.style.transformOrigin.value.y.value;
             float halfWidth = width * pivotX - width * (scale - 1f) * (0.5f - pivotX);
             float halfHeight = height * pivotY - height * (scale - 1f) * (0.5f - pivotY);
 
@@ -90,10 +74,6 @@ public class WorldSpaceUIUpdater : MonoBehaviour
             el.style.left = screenPos.x - halfWidth;
             el.style.top = Screen.height - screenPos.y - halfHeight; // UI Toolkit: (0,0) — верхний левый угол
 
-            el.style.transformOrigin = new StyleTransformOrigin(new TransformOrigin(
-                new Length(50f, LengthUnit.Percent),
-                new Length(50f, LengthUnit.Percent),
-                0f));
             el.style.scale = new Scale(new Vector3(scale, scale, 1f));
 
             depthList.Add((el, screenPos.z, screenPos));
@@ -108,45 +88,5 @@ public class WorldSpaceUIUpdater : MonoBehaviour
             var el = depthList[i].element;
             el.BringToFront();
         }
-    }
-
-    private static float ResolveDimension(VisualElement element, bool horizontal)
-    {
-        if (element == null)
-        {
-            return 0f;
-        }
-
-        float value = horizontal ? element.resolvedStyle.width : element.resolvedStyle.height;
-        if (!float.IsNaN(value) && value > 0f)
-        {
-            return value;
-        }
-
-        Rect layout = element.layout;
-        value = horizontal ? layout.width : layout.height;
-        if (value > 0f)
-        {
-            return value;
-        }
-
-        Rect bounds = element.worldBound;
-        value = horizontal ? bounds.width : bounds.height;
-        if (value > 0f)
-        {
-            return value;
-        }
-
-        for (int i = 0; i < element.hierarchy.childCount; i++)
-        {
-            VisualElement child = element.hierarchy[i];
-            float childValue = ResolveDimension(child, horizontal);
-            if (childValue > 0f)
-            {
-                return childValue;
-            }
-        }
-
-        return 0f;
     }
 }
